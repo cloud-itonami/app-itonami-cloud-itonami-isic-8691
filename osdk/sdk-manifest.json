@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-isic-869-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCloudItonamiIsic8691",
+  "ontologySha256": "93119b9de1442950e4d15a8d9672ccf59afe3a9ed7481d26d75f76ab5b8be352",
+  "ontologyMetadataSha256": "60fdb72070c1f60061c6b82da6303c592d43405f7f8e2643592e25b432b440a4",
+  "sdkTreeSha256": "8dc290d09022e90ee1440e8cfd80f06906ce5aaa8eb20c9692f9d265450f3457",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "d8bea5edeef19c5a64498eb3725b8249b10fddad8fa4e238fa9dbb61391f7a65"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "a17eb0357c9f1ff1685f792b2b44968707325d4e521b0978e4b9aa56ca2adf4f"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "9e608c220c321e7d02527dd4759ae29baba4ca51a6123f4655b5f3b83067ee6d"
+    },
+    {
+      "path": "sdk/ontology/actions/activateNavigationOperator.ts",
+      "sha256": "a85f479f60f0df134ee56b2476634328e562077078f6b585580b754bf6a14051"
+    },
+    {
+      "path": "sdk/ontology/actions/completeEligibilityDetermination.ts",
+      "sha256": "10d107c8e26ac1a8f768dc7a05b00ae637268cca12886177d924085de985046a"
+    },
+    {
+      "path": "sdk/ontology/actions/escalateUrgentHealthRisk.ts",
+      "sha256": "93d6d351f6a64071ddaa0f795371f580319c5f5c8334925137812418b9f95939"
+    },
+    {
+      "path": "sdk/ontology/actions/finalizeReferralHandoff.ts",
+      "sha256": "7fe5a14b662c6312fd4949abe3041ab41e68691c6eae9975050f51315295d531"
+    },
+    {
+      "path": "sdk/ontology/actions/recordHealthInformationDisclosure.ts",
+      "sha256": "7d2e96b16bd4eda5ddd52605c02e1a39374ab0b5a95a3ea33d215e62b0cdb252"
+    },
+    {
+      "path": "sdk/ontology/actions/registerSeekerIntake.ts",
+      "sha256": "77d67fb47035211af0635a7ae9beb0ce41ba2b4c6ec41e21ab60d25820942f13"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "aeb05852e72c8de973430c3b13f35199f784037b0749f218ffa204e46c121b6b"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "7d82e7ec455fe394c5454fdc54d75fdb33c2e32ac9c20da2805a8854f9ea98cc"
+    },
+    {
+      "path": "sdk/ontology/objects/EligibilityAssessment.ts",
+      "sha256": "e0d826abd9065e0c8dadf612e085e8f3ea4e0bb8b05fa06b7dd3d9b973a3c7e1"
+    },
+    {
+      "path": "sdk/ontology/objects/HealthInformationDisclosure.ts",
+      "sha256": "573f49a592cd356f7eddaa886e244ffa74ecd0215db86cbf679c529c47872cd1"
+    },
+    {
+      "path": "sdk/ontology/objects/NavigationOperator.ts",
+      "sha256": "fd2bf5b394a282f2296946cc71ab2da4ddfe557665511ea7236d510097742be9"
+    },
+    {
+      "path": "sdk/ontology/objects/ReferralFinalization.ts",
+      "sha256": "a59ebd69c44b6a32d73a301dba8503c45c31568a66e33c0d936672285bbbf68a"
+    },
+    {
+      "path": "sdk/ontology/objects/SeekerIntake.ts",
+      "sha256": "439ccbbe5fb1d476276e1b5e0f4b72a4759e76c5fdccd8669f61c12c39c36cdb"
+    },
+    {
+      "path": "sdk/ontology/objects/UrgentHealthRiskScreen.ts",
+      "sha256": "7c189445721d2db4eeb465fed2adfd85759bd5fd190a4a1808a1642dd9b5818e"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

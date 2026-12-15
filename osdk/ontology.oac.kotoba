@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-8691
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.healthaccessnavigation.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-8691")
+  (:iri-base "https://itonami.cloud/ns/health-access-navigation#")
+
+  (class :health-access-navigation/SeekerIntake
+    (:extends [:kotoba/Resource])
+    (:implements [:health-access-navigation/DomainGovernedArtifact])
+    (:primary-key :health-access-navigation/entityId)
+    (:required [:health-access-navigation/entityId :health-access-navigation/seekerAlias :health-access-navigation/intakeTimestamp :health-access-navigation/primaryNeedCategory :health-access-navigation/urgencyLevel :health-access-navigation/consentGranted])
+    (:invariant "A SeekerIntake must have consentGranted=true before any downstream EligibilityAssessment or UrgentHealthRiskScreen can be created.")
+    (:meaning "governor"))
+
+  (class :health-access-navigation/EligibilityAssessment
+    (:extends [:kotoba/Resource])
+    (:implements [:health-access-navigation/DomainGovernedArtifact])
+    (:primary-key :health-access-navigation/entityId)
+    (:required [:health-access-navigation/entityId :health-access-navigation/assessmentTimestamp :health-access-navigation/coverageStatus :health-access-navigation/geographicMatchScore :health-access-navigation/determinationResult :health-access-navigation/reviewerOperatorId])
+    (:invariant "An EligibilityAssessment with determinationResult='eligible' must be linked to at least one ReferralFinalization within 30 days of assessmen")
+    (:meaning "governor"))
+
+  (class :health-access-navigation/UrgentHealthRiskScreen
+    (:extends [:kotoba/Resource])
+    (:implements [:health-access-navigation/DomainGovernedArtifact])
+    (:primary-key :health-access-navigation/entityId)
+    (:required [:health-access-navigation/entityId :health-access-navigation/screeningTimestamp :health-access-navigation/riskFactorCode :health-access-navigation/riskSeverity :health-access-navigation/escalationTriggered :health-access-navigation/screeningMethod])
+    (:invariant "A UrgentHealthRiskScreen with riskSeverity>=4 and escalationTriggered=true must produce a ReferralFinalization with referralChannel='digital")
+    (:meaning "governor"))
+
+  (class :health-access-navigation/ReferralFinalization
+    (:extends [:kotoba/Resource])
+    (:implements [:health-access-navigation/DomainGovernedArtifact])
+    (:primary-key :health-access-navigation/entityId)
+    (:required [:health-access-navigation/entityId :health-access-navigation/finalizationTimestamp :health-access-navigation/providerOrganizationId :health-access-navigation/referralChannel :health-access-navigation/handoffConfirmed :health-access-navigation/expectedFollowUpDays])
+    (:invariant "Every HealthInformationDisclosure must reference a ReferralFinalization via the referralFinalizationToHealthInformationDisclosure link; orph")
+    (:meaning "governor"))
+
+  (class :health-access-navigation/HealthInformationDisclosure
+    (:extends [:kotoba/Resource])
+    (:implements [:health-access-navigation/DomainGovernedArtifact])
+    (:primary-key :health-access-navigation/entityId)
+    (:required [:health-access-navigation/entityId :health-access-navigation/disclosureTimestamp :health-access-navigation/disclosedDataCategory :health-access-navigation/recipientAuthority :health-access-navigation/disclosureBasis :health-access-navigation/retentionPeriodDays])
+    (:invariant "A NavigationOperator's operationalScope must encompass the geographic or thematic context of every EligibilityAssessment they review; out-of")
+    (:meaning "governor"))
+
+  (class :health-access-navigation/NavigationOperator
+    (:extends [:kotoba/Resource])
+    (:implements [:health-access-navigation/DomainGovernedArtifact])
+    (:primary-key :health-access-navigation/entityId)
+    (:required [:health-access-navigation/entityId :health-access-navigation/operatorAlias :health-access-navigation/governanceLevel :health-access-navigation/operationalScope :health-access-navigation/activationTimestamp :health-access-navigation/activeStatus])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Entity representing a qualified operator or organization authorized to run the health-access-navigation actor, including their governance credentials and operational scope."))
+
+  (relation :health-access-navigation/seekerIntakeToEligibilityAssessment
+    (:from :health-access-navigation/SeekerIntake)
+    (:to :health-access-navigation/EligibilityAssessment)
+    (:foreign-key :health-access-navigation/entityId))
+
+  (relation :health-access-navigation/eligibilityAssessmentToReferralFinalization
+    (:from :health-access-navigation/EligibilityAssessment)
+    (:to :health-access-navigation/ReferralFinalization)
+    (:foreign-key :health-access-navigation/entityId))
+
+  (relation :health-access-navigation/seekerIntakeToUrgentHealthRiskScreen
+    (:from :health-access-navigation/SeekerIntake)
+    (:to :health-access-navigation/UrgentHealthRiskScreen)
+    (:foreign-key :health-access-navigation/entityId))
+
+  (relation :health-access-navigation/referralFinalizationToHealthInformationDisclosur
+    (:from :health-access-navigation/ReferralFinalization)
+    (:to :health-access-navigation/HealthInformationDisclosure)
+    (:foreign-key :health-access-navigation/entityId))
+
+  (relation :health-access-navigation/navigationOperatorToEligibilityAssessment
+    (:from :health-access-navigation/NavigationOperator)
+    (:to :health-access-navigation/EligibilityAssessment)
+    (:foreign-key :health-access-navigation/entityId))
+
+  (action :health-access-navigation/register-seeker-intake
+    (:target :health-access-navigation/SeekerIntake)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new SeekerIntake record when a health-service seeker first contacts the navigation system, capturing primary need and consent status."))
+
+  (action :health-access-navigation/complete-eligibility-determination
+    (:target :health-access-navigation/EligibilityAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Finalizes an eligibility assessment by evaluating coverage, geographic match, and provider availability, producing a determination result."))
+
+  (action :health-access-navigation/escalate-urgent-health-risk
+    (:target :health-access-navigation/UrgentHealthRiskScreen)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Flags an urgent health risk screening record for immediate escalation when severity reaches critical threshold, bypassing standard referral timelines."))
+
+  (action :health-access-navigation/finalize-referral-handoff
+    (:target :health-access-navigation/ReferralFinalization)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Confirms and finalizes a referral to a qualified provider organization, recording the channel, handoff confirmation, and expected follow-up."))
+
+  (action :health-access-navigation/record-health-information-disclosure
+    (:target :health-access-navigation/HealthInformationDisclosure)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Logs a health-information disclosure event with recipient authority, disclosure basis, and retention period for audit compliance."))
+
+  (action :health-access-navigation/activate-navigation-operator
+    (:target :health-access-navigation/NavigationOperator)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Activates a navigation operator entity, assigning governance level and operational scope to enable them to process seeker navigations."))
+
+)
