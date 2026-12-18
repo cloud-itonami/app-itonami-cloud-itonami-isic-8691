@@ -1,23 +1,16 @@
-export {
-  activateNavigationOperator,
-  completeEligibilityDetermination,
-  escalateUrgentHealthRisk,
-  finalizeReferralHandoff,
-  recordHealthInformationDisclosure,
-  registerSeekerIntake,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  EligibilityAssessment,
-  HealthInformationDisclosure,
-  NavigationOperator,
-  ReferralFinalization,
-  SeekerIntake,
-  UrgentHealthRiskScreen,
+  RepositoryAnchor,
+  Isic8691ConceptNode,
+  Isic8691CrosswalkEdge,
+  Isic8691Receipt,
+  Isic8691SchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

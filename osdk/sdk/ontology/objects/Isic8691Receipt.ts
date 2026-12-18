@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { EligibilityAssessment } from './EligibilityAssessment.js';
-import type { UrgentHealthRiskScreen } from './UrgentHealthRiskScreen.js';
+import type { Isic8691SchemeEntry } from './Isic8691SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,33 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace SeekerIntake {
+export namespace Isic8691Receipt {
   export type PropertyKeys =
-    | 'consentGranted'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'intakeTimestamp'
-    | 'primaryNeedCategory'
-    | 'seekerAlias'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'urgencyLevel'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly eligibilityAssessments: EligibilityAssessment.ObjectSet;
-    readonly riskScreens: UrgentHealthRiskScreen.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isic8691SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConsentGranted'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly consentGranted: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,12 +58,6 @@ export namespace SeekerIntake {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -76,21 +70,39 @@ export namespace SeekerIntake {
     /**
      *   property status: active
      *
-     *   display name: 'IntakeTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly intakeTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PrimaryNeedCategory'
+     *   display name: 'ReceiptId'
      */
-    readonly primaryNeedCategory: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'SeekerAlias'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly seekerAlias: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,47 +112,47 @@ export namespace SeekerIntake {
     /**
      *   property status: active
      *
-     *   display name: 'UrgencyLevel'
-     */
-    readonly urgencyLevel: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<SeekerIntake, SeekerIntake.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic8691Receipt, Isic8691Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SeekerIntake.Props = keyof SeekerIntake.Props,
-  > = $Osdk.Instance<SeekerIntake, OPTIONS, K>;
+    K extends keyof Isic8691Receipt.Props = keyof Isic8691Receipt.Props,
+  > = $Osdk.Instance<Isic8691Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SeekerIntake.Props = keyof SeekerIntake.Props,
+    K extends keyof Isic8691Receipt.Props = keyof Isic8691Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface SeekerIntake extends $ObjectTypeDefinition {
+export interface Isic8691Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'SeekerIntake';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic8691Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: SeekerIntake.ObjectSet;
-    props: SeekerIntake.Props;
-    linksType: SeekerIntake.Links;
-    strictProps: SeekerIntake.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'SeekerIntake';
-    description: "Initial registration record capturing a health-service seeker's basic needs and contact information at the point of entry into the navigation system.";
-    displayName: 'Seeker Intake Record';
+    objectSet: Isic8691Receipt.ObjectSet;
+    props: Isic8691Receipt.Props;
+    linksType: Isic8691Receipt.Links;
+    strictProps: Isic8691Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic8691Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-8691.';
+    displayName: 'ISIC-8691 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,25 +160,24 @@ export interface SeekerIntake extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      eligibilityAssessments: $ObjectMetadata.Link<EligibilityAssessment, true>;
-      riskScreens: $ObjectMetadata.Link<UrgentHealthRiskScreen, true>;
+      schemeEntry: $ObjectMetadata.Link<Isic8691SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ConsentGranted'
+       *   display name: 'CanonicalTargetId'
        */
-      consentGranted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,12 +193,6 @@ export interface SeekerIntake extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -200,21 +205,39 @@ export interface SeekerIntake extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IntakeTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      intakeTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PrimaryNeedCategory'
+       *   display name: 'ReceiptId'
        */
-      primaryNeedCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SeekerAlias'
+       *   display name: 'RepositoryAnchorId'
        */
-      seekerAlias: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,31 +247,31 @@ export interface SeekerIntake extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'UrgencyLevel'
-       */
-      urgencyLevel: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.SeekerIntake';
+    rid: 'ri.Isic8691Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const SeekerIntake = {
+export const Isic8691Receipt = {
   type: 'object',
-  apiName: 'SeekerIntake',
+  apiName: 'Isic8691Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.SeekerIntake',
+    rid: 'ri.Isic8691Receipt',
   },
-} satisfies SeekerIntake & { internalDoNotUseMetadata: { rid: string } } as SeekerIntake;
+} satisfies Isic8691Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic8691Receipt;

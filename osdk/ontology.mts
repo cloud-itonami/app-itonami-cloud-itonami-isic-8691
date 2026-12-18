@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,291 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objSeekerIntake = defineObject({
-  apiName: "SeekerIntake",
-  displayName: "Seeker Intake Record",
-  pluralDisplayName: "Seeker Intake Records",
-  description: "Initial registration record capturing a health-service seeker's basic needs and contact information at the point of entry into the navigation system.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objIsic8691SchemeEntry = defineObject({
+  apiName: "Isic8691SchemeEntry",
+  displayName: "ISIC-8691 Scheme Entry",
+  pluralDisplayName: "ISIC-8691 Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ISIC-8691).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    seekerAlias: str(),
-    intakeTimestamp: ts(),
-    primaryNeedCategory: str(),
-    urgencyLevel: int(),
-    consentGranted: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objEligibilityAssessment = defineObject({
-  apiName: "EligibilityAssessment",
-  displayName: "Eligibility Determination",
-  pluralDisplayName: "Eligibility Determinations",
-  description: "Structured assessment evaluating whether a seeker qualifies for referral services based on insurance coverage, geographic constraints, and provider availability.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIsic8691ConceptNode = defineObject({
+  apiName: "Isic8691ConceptNode",
+  displayName: "ISIC-8691 Concept Node",
+  pluralDisplayName: "ISIC-8691 Concept Nodes",
+  description: "Deterministic classification node implementing oac.SangyoKeizaiBunrui.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    assessmentTimestamp: ts(),
-    coverageStatus: str(),
-    geographicMatchScore: dbl(),
-    determinationResult: str(),
-    reviewerOperatorId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objUrgentHealthRiskScreen = defineObject({
-  apiName: "UrgentHealthRiskScreen",
-  displayName: "Urgent Health Risk Screening",
-  pluralDisplayName: "Urgent Health Risk Screenings",
-  description: "Triage record identifying acute health risks that require immediate referral escalation beyond standard navigation timelines.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIsic8691CrosswalkEdge = defineObject({
+  apiName: "Isic8691CrosswalkEdge",
+  displayName: "ISIC-8691 Crosswalk Edge",
+  pluralDisplayName: "ISIC-8691 Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ISIC-8691 concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    screeningTimestamp: ts(),
-    riskFactorCode: str(),
-    riskSeverity: int(),
-    escalationTriggered: bool(),
-    screeningMethod: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objReferralFinalization = defineObject({
-  apiName: "ReferralFinalization",
-  displayName: "Referral Finalization Record",
-  pluralDisplayName: "Referral Finalization Records",
-  description: "Terminal record documenting the completed referral from seeker to a qualified provider, including provider selection rationale and handoff confirmation.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIsic8691Receipt = defineObject({
+  apiName: "Isic8691Receipt",
+  displayName: "ISIC-8691 Yataverse Receipt",
+  pluralDisplayName: "ISIC-8691 Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ISIC-8691.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    finalizationTimestamp: ts(),
-    providerOrganizationId: str(),
-    referralChannel: str(),
-    handoffConfirmed: bool(),
-    expectedFollowUpDays: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objHealthInformationDisclosure = defineObject({
-  apiName: "HealthInformationDisclosure",
-  displayName: "Health Information Disclosure",
-  pluralDisplayName: "Health Information Disclosures",
-  description: "Audit record tracking what health information was disclosed, to whom, under what authority, and when, ensuring transparency and data-governance compliance.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    disclosureTimestamp: ts(),
-    disclosedDataCategory: str(),
-    recipientAuthority: str(),
-    disclosureBasis: str(),
-    retentionPeriodDays: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objNavigationOperator = defineObject({
-  apiName: "NavigationOperator",
-  displayName: "Navigation Operator",
-  pluralDisplayName: "Navigation Operators",
-  description: "Entity representing a qualified operator or organization authorized to run the health-access-navigation actor, including their governance credentials and operational scope.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    operatorAlias: str(),
-    governanceLevel: str(),
-    operationalScope: str(),
-    activationTimestamp: ts(),
-    activeStatus: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkSeekerIntakeToEligibilityAssessment = defineLink({
-  apiName: "seekerIntakeToEligibilityAssessment",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objSeekerIntake,
+    object: objIsic8691SchemeEntry,
     metadata: {
-      apiName: "eligibilityAssessments",
-      displayName: "eligibilityAssessments",
-      pluralDisplayName: "eligibilityAssessments",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objEligibilityAssessment,
+    object: objIsic8691ConceptNode,
     metadata: {
-      apiName: "sourceIntake",
-      displayName: "sourceIntake",
-      pluralDisplayName: "sourceIntake",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkEligibilityAssessmentToReferralFinalization = defineLink({
-  apiName: "eligibilityAssessmentToReferralFinalization",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objEligibilityAssessment,
+    object: objIsic8691ConceptNode,
     metadata: {
-      apiName: "referralFinalizations",
-      displayName: "referralFinalizations",
-      pluralDisplayName: "referralFinalizations",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objReferralFinalization,
+    object: objIsic8691CrosswalkEdge,
     metadata: {
-      apiName: "sourceAssessment",
-      displayName: "sourceAssessment",
-      pluralDisplayName: "sourceAssessment",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkSeekerIntakeToUrgentHealthRiskScreen = defineLink({
-  apiName: "seekerIntakeToUrgentHealthRiskScreen",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objSeekerIntake,
+    object: objIsic8691SchemeEntry,
     metadata: {
-      apiName: "riskScreens",
-      displayName: "riskScreens",
-      pluralDisplayName: "riskScreens",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objUrgentHealthRiskScreen,
+    object: objIsic8691Receipt,
     metadata: {
-      apiName: "sourceIntake",
-      displayName: "sourceIntake",
-      pluralDisplayName: "sourceIntake",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkReferralFinalizationToHealthInformationDisclosur = defineLink({
-  apiName: "referralFinalizationToHealthInformationDisclosur",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "isic8691ToRepositoryAnchor",
   one: {
-    object: objReferralFinalization,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "disclosures",
-      displayName: "disclosures",
-      pluralDisplayName: "disclosures",
+      apiName: "isic8691GovernedRecords",
+      displayName: "isic8691GovernedRecords",
+      pluralDisplayName: "isic8691GovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objHealthInformationDisclosure,
+    object: objIsic8691SchemeEntry,
     metadata: {
-      apiName: "sourceReferral",
-      displayName: "sourceReferral",
-      pluralDisplayName: "sourceReferral",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkNavigationOperatorToEligibilityAssessment = defineLink({
-  apiName: "navigationOperatorToEligibilityAssessment",
+export const linkToCanonicalParent = defineLink({
+  apiName: "isic8691ToCanonicalParent",
   one: {
-    object: objNavigationOperator,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "assessments",
-      displayName: "assessments",
-      pluralDisplayName: "assessments",
+      apiName: "isic8691SchemeItems",
+      displayName: "isic8691SchemeItems",
+      pluralDisplayName: "isic8691SchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objEligibilityAssessment,
+    object: objIsic8691SchemeEntry,
     metadata: {
-      apiName: "reviewingOperator",
-      displayName: "reviewingOperator",
-      pluralDisplayName: "reviewingOperator",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionRegisterSeekerIntake = defineCreateObjectAction({
-  objectType: objSeekerIntake,
-  apiName: "register-seeker-intake",
-  displayName: "Register Seeker Intake",
-  description: "Creates a new SeekerIntake record when a health-service seeker first contacts the navigation system, capturing primary need and consent status.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objIsic8691SchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ISIC-8691 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    seekerAlias: reqStr(),
-    intakeTimestamp: reqTs(),
-    primaryNeedCategory: reqStr(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -322,17 +363,17 @@ export const actionRegisterSeekerIntake = defineCreateObjectAction({
   },
 });
 
-export const actionCompleteEligibilityDetermination = defineCreateObjectAction({
-  objectType: objEligibilityAssessment,
-  apiName: "complete-eligibility-determination",
-  displayName: "Complete Eligibility Determination",
-  description: "Finalizes an eligibility assessment by evaluating coverage, geographic match, and provider availability, producing a determination result.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objIsic8691ConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ISIC-8691 concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    assessmentTimestamp: reqTs(),
-    coverageStatus: reqStr(),
-    geographicMatchScore: reqDbl(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -341,74 +382,17 @@ export const actionCompleteEligibilityDetermination = defineCreateObjectAction({
   },
 });
 
-export const actionEscalateUrgentHealthRisk = defineCreateObjectAction({
-  objectType: objUrgentHealthRiskScreen,
-  apiName: "escalate-urgent-health-risk",
-  displayName: "Escalate Urgent Health Risk",
-  description: "Flags an urgent health risk screening record for immediate escalation when severity reaches critical threshold, bypassing standard referral timelines.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objIsic8691CrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ISIC-8691.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    screeningTimestamp: reqTs(),
-    riskFactorCode: reqStr(),
-    riskSeverity: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionFinalizeReferralHandoff = defineCreateObjectAction({
-  objectType: objReferralFinalization,
-  apiName: "finalize-referral-handoff",
-  displayName: "Finalize Referral Handoff",
-  description: "Confirms and finalizes a referral to a qualified provider organization, recording the channel, handoff confirmation, and expected follow-up.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    finalizationTimestamp: reqTs(),
-    providerOrganizationId: reqStr(),
-    referralChannel: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecordHealthInformationDisclosure = defineCreateObjectAction({
-  objectType: objHealthInformationDisclosure,
-  apiName: "record-health-information-disclosure",
-  displayName: "Record Health Information Disclosure",
-  description: "Logs a health-information disclosure event with recipient authority, disclosure basis, and retention period for audit compliance.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    disclosureTimestamp: reqTs(),
-    disclosedDataCategory: reqStr(),
-    recipientAuthority: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionActivateNavigationOperator = defineCreateObjectAction({
-  objectType: objNavigationOperator,
-  apiName: "activate-navigation-operator",
-  displayName: "Activate Navigation Operator",
-  description: "Activates a navigation operator entity, assigning governance level and operational scope to enable them to process seeker navigations.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    operatorAlias: reqStr(),
-    governanceLevel: reqStr(),
-    operationalScope: reqStr(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

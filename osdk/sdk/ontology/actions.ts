@@ -1,6 +1,3 @@
-export { activateNavigationOperator } from './actions/activateNavigationOperator.js';
-export { completeEligibilityDetermination } from './actions/completeEligibilityDetermination.js';
-export { escalateUrgentHealthRisk } from './actions/escalateUrgentHealthRisk.js';
-export { finalizeReferralHandoff } from './actions/finalizeReferralHandoff.js';
-export { recordHealthInformationDisclosure } from './actions/recordHealthInformationDisclosure.js';
-export { registerSeekerIntake } from './actions/registerSeekerIntake.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';
